@@ -14,6 +14,7 @@ Oracle Cloud Infrastructure (OCI) の主要サービスを実践的に学習で�
 | HeatWave Replication編 | ⭐⭐⭐⭐ | 120分 | レプリケーション、マルチクラウド |
 | Compute + ADB編 | ⭐⭐ | 75分 | プライベート接続、Wallet設定 |
 | ブートボリュームバックアップ編 | ⭐⭐ | 45分 | ブートボリュームバックアップ、インスタンス復元 |
+| [Oracle APEXlang編](apexlang.md)・[講師ガイド](apexlang-instructor.md) | 入門 | 開催回ごとに案内 | 一覧の生成、SQLclでの検証・配置、画面変更 |
 
 
 ## ハンズオン一覧
@@ -111,6 +112,7 @@ This is a comprehensive hands-on collection for learning Oracle Cloud Infrastruc
 | HeatWave Replication | ⭐⭐⭐⭐ | 120 min | Replication, multi-cloud |
 | Compute + ADB | ⭐⭐ | 75 min | Private connectivity, Wallet configuration |
 | Boot Volume Backup | ⭐⭐ | 45 min | Boot volume backup, instance restoration |
+| [Oracle APEXlang](apexlang.md) · [Instructor guide](apexlang-instructor.md) (Japanese) | Introductory | Varies by session | Generate, validate, deploy, and update an app |
 
 ## Hands-on List
 
