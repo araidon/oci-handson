@@ -1,0 +1,14 @@
+{
+  "initial_view": {
+    "longitude": 141.9,
+    "latitude": 42.8,
+    "zoom": 6
+  },
+  "points": [
+    {"region_names": ["北エリア", "道北"], "longitude": 142.36, "latitude": 43.77},
+    {"region_names": ["中央エリア", "札幌"], "longitude": 141.35, "latitude": 43.06},
+    {"region_names": ["南エリア", "道南"], "longitude": 140.73, "latitude": 41.77},
+    {"region_names": ["道央"], "longitude": 141.78, "latitude": 43.20},
+    {"region_names": ["道東"], "longitude": 143.20, "latitude": 42.92}
+  ]
+}
