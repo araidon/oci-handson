@@ -21,7 +21,7 @@
 
 ### 作業前に確認する項目
 
-下の名前やアプリIDは記入例です。実際のADBで1組分を確認し、手順中の値を置き換えてください。
+下の名前やアプリIDは記入例です。実際のADBで1組分を確認し、手順中の値を置き換えてください。このガイドのSQLcl接続例は、ウォレットを使うmTLS構成です。
 
 | 図に出てくるもの | どこで何を確認するか |
 | --- | --- |
@@ -30,7 +30,7 @@
 | 確認用ワークスペース | APEXのAdministration Servicesで、確認用の作業場所 `APEX_LAB_01` を作るか、利用できる既存ワークスペースを選びます。 |
 | アプリの解析スキーマ | 利用が承認されたDBスキーマ（例 `APP_SCHEMA`）を使います。APEXのスキーマ割り当て一覧と、SQLclで接続したときに返るユーザー名を照合します。 |
 | 表・ビューの所有スキーマ | Database Actionsなどで既存の表・ビューの所有者、名前、列を確認します。別スキーマなら `SALES_DATA.SALES_MONTHLY_V` のように所有者付きの名前を控えます。 |
-| APEX実行用ユーザー | 対象ワークスペースの **Manage Users and Groups** に登録します。例は `LAB_RUN_01` です。 |
+| APEX実行用ユーザー | APEXの **管理サービス** から登録先のワークスペースを選びます。例は `LAB_RUN_01` です。 |
 | 確認用アプリ | APEX管理画面でアプリID `15101` と別名 `LAB-SALES-01` の空きを確認します。取り込み後はApp Builderで配置先とIDを照合します。 |
 | SQLclの接続定義 | OCIコンソールの **Database connection** またはウォレット内の `tnsnames.ora` で、使用するTNS名とホスト・ポートを確認します。 |
 
@@ -44,7 +44,7 @@
 
 ### 接続先ホストとポートを調べる
 
-1. OCIコンソールで対象ADBの詳細ページを開き、**Database connection（データベース接続）** を選びます。実際にSQLclで使う認証方式（mTLSまたはTLS）を選びます。
+1. OCIコンソールで対象ADBの詳細ページを開き、**Database connection（データベース接続）** を選びます。このガイドの接続例では **相互TLS** の接続文字列を使います。TLSで接続する環境では **TLS** を選びます。
 
    ![ADB詳細ページの「データベース接続」ボタン](images/apexlang-setup/console-adb-connection-button.jpg)
 
@@ -112,13 +112,15 @@ printf '終了コード: %s\n' "$?"
 
    ![管理サービスのサインイン案内](images/apexlang-setup/console-apex-admin-sign-in.jpg)
 
-2. 新しく作る場合は **Create Workspace** を開きます。利用が承認された既存の解析スキーマがある場合は **Existing Schema（既存のスキーマ）** を選びます。解析スキーマも新設する場合は **New Schema（新規のスキーマ）** で確認用のDBユーザーを作成します。
+2. 既存ワークスペースを使う場合は、そのワークスペースの管理者でApp Builderに入れることを確認し、次のスキーマ割り当ての確認に進みます。新しく作る場合は **Create Workspace** を開きます。利用が承認された既存の解析スキーマがある場合は **Existing Schema（既存のスキーマ）** を選びます。解析スキーマも新設する場合は **New Schema（新規のスキーマ）** で確認用のDBユーザーを作成します。
 
    ![ワークスペース作成の「新規のスキーマ」と「既存のスキーマ」の選択画面](images/apexlang-setup/console-workspace-schema-choice.jpg)
 
    既存のスキーマを選んだ場合は、**Database User** に解析スキーマ（例 `APP_SCHEMA`）、**Workspace Name** にワークスペース名（例 `APEX_LAB_01`）を指定します。ADBの `ADMIN` はワークスペースに割り当てられません。
 
    ![既存スキーマを使う作成フォーム。データベース・ユーザー、ワークスペース名、ワークスペース・ユーザー名、パスワードの入力欄](images/apexlang-setup/console-workspace-existing-schema.jpg)
+
+   このフォームでは **ワークスペース・ユーザー名** と **ワークスペース・パスワード** に、ワークスペースにサインインする管理者の資格情報を指定し、**ワークスペースの作成** を押します。
 
 3. 新規作成・既存利用のどちらでも **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** を開きます。**Workspace が `APEX_LAB_01`、Schema が `APP_SCHEMA`** の行を確認します。別のスキーマの行だけがある場合は、既存の行を残し、**Add Schema → Existing** でSQLclから接続するスキーマを追加します。追加後に一覧を開き直し、対象の組み合わせを確認します。
 4. DB管理者は、接続に使うDBユーザーが利用可能で `CREATE SESSION` を持つことを確認します。接続時に `ORA-01045` が出た場合は、同じADBの **Database Actions → SQL** などから権限を確認し、不足している場合に次の権限を対象DBユーザーに付与します。
@@ -135,17 +137,15 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 
 ## 3. APEXの実行用ユーザーを登録する
 
-**この工程の完了形**　対象ワークスペースに `LAB_RUN_01` があり、アプリの実行に必要なアカウントが用意できています。実際のログインは配置後に手順7で確認します。
+**この工程の完了形**　対象ワークスペースのユーザー一覧に実行用ユーザーがあり、**管理者ユーザー** と **開発者ユーザー** が両方 **いいえ** です。図は `APEX_LAB_01` に `LAB_RUN_01` を登録した場合の例です。
 
-![APEXインスタンス管理者、ワークスペース管理者、SQLclのDBユーザー、アプリ実行用のAPEXユーザーの役割とサインイン先](images/apexlang-setup/admin-account-roles.png)
+![対象ワークスペース APEX_LAB_01 に登録された実行用ユーザー LAB_RUN_01。管理者ユーザーと開発者ユーザーは両方「いいえ」で、ユーザー種別は End User](images/apexlang-setup/admin-runtime-user-ready.png)
 
 [全体図の位置](#setup-map) **確認用ワークスペースのAPEX実行用ユーザー**。アプリのログインに使うユーザーを登録します。
 
 実行用ユーザーは、ブラウザーで配置済みのアプリにログインするためのAPEXユーザーです。ワークスペースを設定する管理者、SQLclで接続するDBユーザーと役割が異なります。App Builderでアプリを編集する人には、運用に合わせて開発者権限を付けます。
 
-1. 対象ワークスペースにワークスペース管理者としてサインインし、**Administration → Manage Users and Groups → Create User** を開きます。
-
-   以下の画面例は、インスタンスの **管理サービス → ワークスペース・タスク → ユーザーの作成** で開いたフォームです。
+1. インスタンスの **管理サービス → ワークスペース・タスク → ユーザーの作成** を開きます。以下の画面例もこの経路のものです。ワークスペース管理者は、対象ワークスペースの **Administration → Manage Users and Groups → Create User** からも登録できます。
 
 2. **ユーザー属性** でユーザー名と必要な電子メール・アドレスを入力します。
 
@@ -161,21 +161,21 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 
    **ユーザーの作成** で登録します。初回のパスワード変更が必須なら、本人が初回ログインとパスワード変更を済ませるところまで確認します。
 
-3. 作成後にユーザー一覧で `LAB_RUN_01` を開き、対象ワークスペースへの登録と、管理者・開発者の設定がオフであることを確認します。ユーザー種別が表示される画面では **End User** が目印です。
+3. 作成後に対象ワークスペースのユーザー一覧で `LAB_RUN_01` を開きます。**アカウント権限** で冒頭の図と照合します。ユーザー種別が表示される画面では **End User** が目印です。実際のログインはアプリを配置したあと、工程7で確認します。
 
 この演習アプリの認証には **Oracle APEX Accounts** を使います。既存アプリの認証方式は対象の構成を確認してください。
 
-[Oracle公式｜ワークスペースのユーザー管理](https://docs.oracle.com/en/database/oracle/apex/26.2/aeadm/managing-users-in-a-workspace.html) · [Oracle APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/apex-accounts.html)
+[Oracle公式｜管理サービスでのユーザー管理](https://docs.oracle.com/en/database/oracle/apex/26.2/aeadm/managing-users-across-an-oracle-apex-instance.html) · [ワークスペースのユーザー管理](https://docs.oracle.com/en/database/oracle/apex/26.2/aeadm/managing-users-in-a-workspace.html) · [Oracle APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/apex-accounts.html)
 
 ## 4. 解析スキーマに販売ビューの参照権限を付与する
 
-**この工程の完了形**　解析スキーマで接続し、既存の表・ビューを参照できます。手順5で読み取りを確認します。アプリ作成時に対象月・店名・地域・部数などの表示項目と列名の対応を指定します。
+**この工程の完了形**　解析スキーマから、一覧に使う表・ビューを参照できます。工程5で行が返ることを確認します。図は、データ所有スキーマが別にある場合の例です。
 
 ![アプリの解析スキーマAPP_SCHEMAが別の所有スキーマにある既存ビューをスキーマ名付きで参照する](images/apexlang-setup/admin-existing-data.png)
 
 [全体図の位置](#setup-map) **解析スキーマから表・ビューへの参照**。既存データが別スキーマにある場合は参照権限を設定します。
 
-まず既存の表・ビューから、アプリが読む対象とデータの所有スキーマを決めます。Data DictionaryやDatabase ActionsのSQLワークシートで、対象の名前と列を確認します。下は `SALES_DATA.SALES_MONTHLY_V` を使う例です。表を直接使う場合は、その表の名前と実際の列名を指定します。
+まず既存の表・ビューから、アプリが読む対象とデータの所有スキーマを決めます。Data DictionaryやDatabase ActionsのSQLワークシートで、対象の名前と列を確認します。一覧に使う対象月・店名・地域・部数が、それぞれどの列に入っているかを控えます。下は `SALES_DATA.SALES_MONTHLY_V` を使う例です。
 
 | データの所在 | 必要な作業 |
 | --- | --- |
@@ -209,7 +209,7 @@ GRANT SELECT ON SALES_DATA.SALES_MONTHLY_V TO APP_SCHEMA;
 
 **この工程の完了形**　DBユーザーに `APP_SCHEMA` が表示され、APEXリリースが対象環境と一致します。手順4で選んだ既存の表・ビューから行が返ることを確認します。
 
-![保存済み接続で再接続し、SQLclのSELECT USERで割り当てたDBユーザー名が表示された例](images/apexlang-setup/wallet-connected.png)
+![SQLclで確認する3項目。DB_USERはAPP_SCHEMA、APEXリリースは対象環境と一致し、工程4で選んだ表やビューから行が返る](images/apexlang-setup/admin-sqlcl-checks-ready.png)
 
 [全体図の位置](#setup-map) **SQLclから解析スキーマに接続し、表・ビューを参照**。
 
@@ -228,7 +228,7 @@ set cloudconfig /path/to/instance-wallet.zip
 connect APP_SCHEMA@adb_service_low
 ```
 
-ZIPのパスと `adb_service_low` を実際の値に置き換えます。WindowsのZIPパスは `C:/apex-lab/instance-wallet.zip` のように指定できます。`Password?` が表示されたらDBユーザーのパスワードを端末に入力します。接続後、以下を1行ずつ実行します。
+ZIPのパス、`APP_SCHEMA`、`adb_service_low` を実際の値に置き換えます。WindowsのZIPパスは `C:/apex-lab/instance-wallet.zip` のように指定できます。`Password?` が表示されたらDBユーザーのパスワードを端末に入力します。接続後、以下を上から順に実行します。最後の `SELECT` は、工程4で選んだ表・ビューの名前に置き換えて実行します。公開サンプルを用意した場合は、その所有スキーマの `LAB_SALES_V` を使います。
 
 ```sql
 SELECT USER AS DB_USER FROM DUAL;
@@ -255,13 +255,13 @@ FROM DUAL;
 
 **この工程の完了形**　出力に `Import successful.` と対象ワークスペース・アプリIDが表示され、App Builderのアプリ一覧にも同じIDが表示されます。
 
-![ソースを検証し、対象ワークスペースにアプリを取り込んで、ブラウザーで開く流れ](images/apexlang-setup/first-import.png)
+![取り込み後の照合例。SQLclの取り込み成功と、APEX_LAB_01のApp Builderに表示されるアプリID 15101を確認](images/apexlang-setup/admin-import-ready.png)
 
 [全体図の位置](#setup-map) **SQLclで検証し、確認用ワークスペースにアプリを配置**。DBに接続済みのSQLclから `apex import` を実行します。
 
 1. 初回配置に使うアプリIDがAPEXインスタンス全体で未使用か、別名が対象ワークスペース内で未使用かを確認します。管理画面の **Administration Services → Manage Workspaces → Manage Applications → Application Attributes** で既存アプリを照合します。
 2. 確認用のAPEXlangソースを用意します。ソースがなければ、[参加者ガイド](apexlang.md)の「一覧を作って配置する」の指示に、手順4・5で確認した表・ビューのスキーマ付き名称と実際の列を添えます。認証に **Oracle APEX Accounts** を指定し、一覧ページをログイン必須にします。指示文の配置部分は「検証・配置はせず、生成したフォルダを教えて」に置き換えます。
-3. ソースのルートに `application.apx` と `.apex/apexlang.json` があることを確認します。演習用のソースは、接続先で確認したAPEXのリリースに合わせて生成しました。 `mmdVersion` は手で変更せず、配置先に合わせて生成したソース、または対応リリースのエクスポートを使います。以下の `./app` はソースのルートへのパスです。
+3. ソースのルートに `application.apx` と `.apex/apexlang.json` があることを確認します。演習用のソースは、接続先で確認したAPEXのリリースに合わせて生成しました。`mmdVersion` は手で変更せず、配置先に合わせて生成したソース、または対応リリースのエクスポートを使います。以下の `./app` はソースのルートへのパスです。ワークスペース名とスキーマ名も実際の値に置き換えます。
 
 ```sql
 apex validate -input ./app -workspace APEX_LAB_01
@@ -273,19 +273,23 @@ apex validate -input ./app -workspace APEX_LAB_01
 apex import -input ./app -workspace APEX_LAB_01 -schema APP_SCHEMA -id 15101 -alias LAB-SALES-01
 ```
 
+`Import successful.` の表示と対象ワークスペース・アプリIDを確認し、App Builderの対象ワークスペースで同じIDのアプリを開きます。
+
 [Oracle公式｜SQLclでAPEXlangを検証・配置する](https://docs.oracle.com/en/database/oracle/apex/26.2/apxdc/using-sqlcl-apexlang.html)
 
 ## 7. ブラウザーでログインと表示を確認する
 
 **この工程の完了形**　APEXの実行用ユーザーでログインでき、対象月の選択に応じて販売一覧が切り替わります。再配置した場合は、同じURLで変更した画面を確認できます。
 
-![同じアプリの実行URLで販売一覧を開き、配置後に画面の変更が反映された表示例](images/apexlang-setup/app-before-after.png)
+![実行用ユーザーで販売一覧を開き、対象月を変更すると選んだ月のデータに切り替わる](images/apexlang-setup/admin-app-run-ready.png)
 
 [全体図の位置](#setup-map) **ブラウザーで確認用アプリを開き、APEX実行用ユーザーでログイン**。一覧が表示されることを確認します。
 
 1. App Builderで確認用アプリを開き、**Shared Components → Authentication Schemes** で **Oracle APEX Accounts** が現在の認証方式になっていることを確認します。Page Designerで一覧ページの認証設定が **Page Requires Authentication** であることも確認します。
 2. **Run Application** で実行URLを控えます。セッションIDを外したURLをプライベートウィンドウで開き、手順3の実行用ユーザーでログインします。
 3. 販売一覧が表示され、対象月を変更すると一覧が切り替わることを確認します。再配置も試す場合は、見た目を一つ変え、同じワークスペース・スキーマ・アプリID・別名で取り込み直します。同じURLを開いて変更を確かめます。
+
+   ![再配置の例。同じ実行URLで販売一覧を開き、画面の変更が反映されたことを確認](images/apexlang-setup/app-before-after.png)
 
 参加者ごとに専用の実行用ユーザーを登録する構成では、別のワークスペースにだけ登録した演習ユーザーで、対象アプリにログインできないことも確認します。
 
@@ -307,7 +311,7 @@ apex import -input ./app -workspace APEX_LAB_01 -schema APP_SCHEMA -id 15101 -al
 
 [全体図の位置](#setup-map) **SQLclの接続先・ワークスペース・実行用ユーザー・アプリ**。確認用の1組で動作したら、参加者に割り当てを伝えます。
 
-- [参加者ガイド](apexlang.md)と、割り当てたワークスペース・解析スキーマ・アプリID・別名を案内します。
+- [参加者ガイド](apexlang.md)と、割り当てたワークスペース・解析スキーマ・アプリID・別名を案内します。アプリを事前に配置した場合は、セッションIDを外した実行URLも渡します。
 - ウォレットZIPと各自のログイン情報は、用途を添えて指定の経路で本人に渡します。実際の接続情報やパスワードはGitHubに載せません。
 - 開催前に参加者のPCと回線からSQLclで接続し、本人のDBユーザー名が返ることを確認します。
 
