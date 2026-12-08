@@ -53,6 +53,15 @@ adb_service_low =
 
 この例で確認する宛先は `adb-host.example:1522` です。ウォレットを使うmTLS接続のポートはTCP 1522です。TLS接続では1521または1522が使われるため、その環境の接続文字列に表示された値を使います。
 
+<details>
+<summary>OCIコンソールの「データベース接続」画面を見る</summary>
+
+![ADB詳細ページの「データベース接続」ボタン](images/apexlang-setup/console-adb-connection-button.jpg)
+
+![データベース接続パネルの「ウォレットのダウンロード」と、その下の「接続文字列」](images/apexlang-setup/console-adb-connection-panel.jpg)
+
+</details>
+
 ### 当日使うPCと回線から確認する
 
 当日と同じPC、社内ネットワーク、VPN接続条件で実行します。以下のホストとポートは、上で確認した値に置き換えます。
@@ -86,7 +95,7 @@ printf '終了コード: %s\n' "$?"
 
 [全体図の位置](#setup-map) **APEX管理画面からワークスペースを作り、解析スキーマを割り当てる**。
 
-1. OCIコンソールで対象ADBを開き、APEXのリンクから **Administration Services** にAPEXインスタンス管理者としてサインインします。
+1. OCIコンソールで対象ADBの詳細ページを開き、**Apexインスタンス名** のリンクから **APEXの起動** を選びます。APEXのサインイン画面で **Administration Services（管理サービス）** を開き、APEXインスタンス管理者としてサインインします。
 2. 新しく作る場合は **Create Workspace** を開きます。利用が承認された既存の解析スキーマがある場合は **Existing Schema** を選び、**Database User** に例の `APP_SCHEMA`、**Workspace Name** に `APEX_LAB_01` を指定します。解析スキーマも新設する場合は **New Schema** で確認用のDBユーザーを作成します。ADBの `ADMIN` はワークスペースに割り当てられません。
 3. 新規作成・既存利用のどちらでも **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** を開きます。**Workspace が `APEX_LAB_01`、Schema が `APP_SCHEMA`** の行を確認します。別のスキーマの行だけがある場合は、既存の行を残し、**Add Schema → Existing** でSQLclから接続するスキーマを追加します。追加後に一覧を開き直し、対象の組み合わせを確認します。
 4. DB管理者は、接続に使うDBユーザーが利用可能で `CREATE SESSION` を持つことを確認します。接続時に `ORA-01045` が出た場合は、同じADBの **Database Actions → SQL** などから権限を確認し、不足している場合に次の権限を対象DBユーザーに付与します。
@@ -94,6 +103,21 @@ printf '終了コード: %s\n' "$?"
 ```sql
 GRANT CREATE SESSION TO APP_SCHEMA;
 ```
+
+<details>
+<summary>APEXの起動から既存スキーマを使うワークスペースの作成までの画面を見る</summary>
+
+![OCIコンソールのAPEXインスタンス詳細にある「APEXの起動」ボタン](images/apexlang-setup/console-apex-launch.jpg)
+
+![APEXサインイン画面の「管理サービス」リンク](images/apexlang-setup/console-apex-admin-link.jpg)
+
+![管理サービスでADBのADMINパスワードを使うサインイン案内](images/apexlang-setup/console-apex-admin-sign-in.jpg)
+
+![ワークスペース作成の「新規のスキーマ」と「既存のスキーマ」の選択画面](images/apexlang-setup/console-workspace-schema-choice.jpg)
+
+![既存スキーマを使う作成フォーム。データベース・ユーザー、ワークスペース名、ワークスペース・ユーザー名、パスワードの入力欄](images/apexlang-setup/console-workspace-existing-schema.jpg)
+
+</details>
 
 解析スキーマはアプリのSQLを実行するDBスキーマです。この演習ではSQLclの接続ユーザー、ワークスペースに割り当てたスキーマ、取り込み時の `-schema` を揃えます。
 
@@ -114,6 +138,21 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 1. 対象ワークスペースにワークスペース管理者としてサインインし、**Administration → Manage Users and Groups → Create User** を開きます。
 2. ユーザー名、必要なメールアドレス、パスワードを設定します。ブラウザーでアプリだけを使うユーザーは、ワークスペース管理者と開発者の設定を両方オフにします。アカウントの状態を **Unlocked** にして登録します。初回のパスワード変更は環境の運用方針に従います。変更が必須なら、本人が初回ログインとパスワード変更を済ませるところまで確認します。
 3. 作成後にユーザー一覧で `LAB_RUN_01` を開き、対象ワークスペースへの登録と、管理者・開発者の設定がオフであることを確認します。ユーザー種別が表示される画面では **End User** が目印です。
+
+<details>
+<summary>APEXのユーザー作成フォームを見る</summary>
+
+画面例はインスタンスの **管理サービス** の **ワークスペース・タスク** から **ユーザーの作成** を開いたものです。この画面から登録する場合は、**アカウント権限** タブの **ワークスペース** で登録先を指定します。
+
+![「ユーザー属性」タブのユーザー名と電子メール・アドレスの入力欄](images/apexlang-setup/console-user-attributes.jpg)
+
+「アカウント権限」の画像はフォームを開いたときの初期表示です。アプリの実行用ユーザーを登録する場合は、**管理者ユーザー** を **いいえ** にしてから、**開発者ユーザー** も **いいえ** にします。
+
+![「アカウント権限」タブのワークスペース、管理者ユーザー、開発者ユーザーの設定欄](images/apexlang-setup/console-user-privileges.jpg)
+
+![「パスワード」タブのパスワード、確認入力、初回使用時の変更に関する設定欄](images/apexlang-setup/console-user-password.jpg)
+
+</details>
 
 この演習アプリの認証には **Oracle APEX Accounts** を使います。既存アプリの認証方式は対象の構成を確認してください。
 
