@@ -36,6 +36,8 @@
 
 ## 1. 当日使うPCと回線でDB接続を事前確認する
 
+**この工程の完了形**　PowerShellでは `TcpTestSucceeded : True`、シェルでは `nc` の終了コード `0` が出ます。
+
 [全体図の位置](#setup-map) **SQLclからADBへのDB接続**。当日使うPCから接続先に到達できるか確認します。
 
 ### 接続先ホストとポートを調べる
@@ -44,9 +46,11 @@
 
    ![ADB詳細ページの「データベース接続」ボタン](images/apexlang-setup/console-adb-connection-button.jpg)
 
-2. **接続文字列**の一覧で、使うサービス（例 `*_low`）の行を探し、**表示**を選びます。`(ADDRESS=…)` 内の **`HOST=` と `PORT=`** を控えます。`SERVICE_NAME` はDBのサービスを示す項目なので、ポート確認にはホストとポートを使います。
+2. **接続文字列**の一覧で、使用するTNS名（例 `*_low`）の行を探します。同じ行の **接続文字列** 列で、`(ADDRESS=…)` 内の **`HOST=` と `PORT=`** を控えます。列に **表示** ボタンがある場合は、押すと全文を確認できます。
 
-   ![データベース接続パネルの「ウォレットのダウンロード」と、その下の「接続文字列」](images/apexlang-setup/console-adb-connection-panel.jpg)
+   ![接続文字列の一覧。相互TLSの例で、対象行の port=1522 と host= の位置を枠で示す。TNS名、ホスト名、サービス名は伏せ字](images/apexlang-setup/console-adb-connection-host-port.jpg)
+
+   画像の枠は `*_low` の行です。ポート確認に使うのは `HOST` と `PORT` です。`SERVICE_NAME` はDBの接続サービスを識別する値です。
 
 3. ウォレットが手元にある場合は、ZIPのコピーを展開し、直下にある **`tnsnames.ora`** をテキストエディターで開きます。SQLclの `@` の後ろに指定するTNS名（例 `adb_service_low`）の定義を探し、その中の `HOST` と `PORT` を使います。SQLclでの接続には元のZIPを指定します。
 
@@ -82,13 +86,15 @@ nc -vz -w 5 "$adb_host" "$adb_port"
 printf '終了コード: %s\n' "$?"
 ```
 
-**この工程の完了形**　PowerShellでは `TcpTestSucceeded : True`、シェルでは `nc` の終了コード `0` が出ます。通信できない場合は、ネットワーク管理者に接続元と宛先のホスト・ポートを伝えます。TCP到達を確認したら、手順5のSQLclログインと、同じPCからのAPEXブラウザーアクセスも確認します。
+通信できない場合は、ネットワーク管理者に接続元と宛先のホスト・ポートを伝えます。TCP到達を確認したら、手順5のSQLclログインと、同じPCからのAPEXブラウザーアクセスも確認します。
 
 ![使用するTNS定義のホストとポートを控え、当日のPCからTCP到達を確認する。WindowsはTcpTestSucceededがTrue、macOSとLinuxはncの終了コードが0](images/apexlang-setup/admin-network-ready.png)
 
 [Oracle公式｜ADBの接続方式とポート](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/connect-introduction.html) · [接続文字列の表示とウォレットの取得](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/connect-download-wallet.html) · [Microsoft Learn｜Test-NetConnection](https://learn.microsoft.com/ja-jp/powershell/module/nettcpip/test-netconnection)
 
 ## 2. APEXワークスペースと解析スキーマを用意する
+
+**この工程の完了形**　ワークスペースと解析スキーマの割り当てが管理画面で確認できます。使う表・ビューの所有者が別スキーマなら、手順4で参照権限を設定します。
 
 [全体図の位置](#setup-map) **APEX管理画面からワークスペースを作り、解析スキーマを割り当てる**。
 
@@ -123,13 +129,13 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 
 演習の初期設定では `ORA-01045` が出て、`CREATE SESSION` の付与後にSQLclで接続できました。その後、ワークスペースは作成済みでも接続ユーザーと同じスキーマの割り当てがなく、APEXlangの検証が失敗しました。既存の割り当てを残して接続ユーザーのスキーマを追加すると、同じソースで検証できました。
 
-**この工程の完了形**　ワークスペースと解析スキーマの割り当てが管理画面で確認できます。使う表・ビューの所有者が別スキーマなら、手順4で参照権限を設定します。
-
 ![既存ADB内のAPEXワークスペースAPEX_LAB_01に、既存のAPP_SCHEMAを割り当てる](images/apexlang-setup/admin-workspace-schema.png)
 
 [Oracle公式｜ADBでワークスペースを作成する](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-workspace.html) · [ワークスペースとスキーマの割り当て](https://docs.oracle.com/en/database/oracle/apex/26.2/aeadm/managing-workspace-to-schema-assignments.html)
 
 ## 3. APEXの実行用ユーザーを登録する
+
+**この工程の完了形**　対象ワークスペースに `LAB_RUN_01` があり、アプリの実行に必要なアカウントが用意できています。実際のログインは配置後に手順7で確認します。
 
 [全体図の位置](#setup-map) **確認用ワークスペースのAPEX実行用ユーザー**。アプリのログインに使うユーザーを登録します。
 
@@ -157,13 +163,13 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 
 この演習アプリの認証には **Oracle APEX Accounts** を使います。既存アプリの認証方式は対象の構成を確認してください。
 
-**この工程の完了形**　対象ワークスペースに `LAB_RUN_01` があり、アプリの実行に必要なアカウントが用意できています。実際のログインは配置後に手順7で確認します。
-
 ![APEXインスタンス管理者、ワークスペース管理者、SQLclのDBユーザー、アプリ実行用のAPEXユーザーの役割とサインイン先](images/apexlang-setup/admin-account-roles.png)
 
 [Oracle公式｜ワークスペースのユーザー管理](https://docs.oracle.com/en/database/oracle/apex/26.2/aeadm/managing-users-in-a-workspace.html) · [Oracle APEX Accounts](https://docs.oracle.com/en/database/oracle/apex/26.2/htmdb/apex-accounts.html)
 
 ## 4. 解析スキーマに販売ビューの参照権限を付与する
+
+**この工程の完了形**　解析スキーマで接続し、既存の表・ビューを参照できます。手順5で読み取りを確認します。アプリ作成時に対象月・店名・地域・部数などの表示項目と列名の対応を指定します。
 
 [全体図の位置](#setup-map) **解析スキーマから表・ビューへの参照**。既存データが別スキーマにある場合は参照権限を設定します。
 
@@ -179,8 +185,6 @@ GRANT CREATE SESSION TO APP_SCHEMA;
 ```sql
 GRANT SELECT ON SALES_DATA.SALES_MONTHLY_V TO APP_SCHEMA;
 ```
-
-**この工程の完了形**　解析スキーマで接続し、既存の表・ビューを参照できます。手順5で読み取りを確認します。アプリ作成時に対象月・店名・地域・部数などの表示項目と列名の対応を指定します。
 
 ![アプリの解析スキーマAPP_SCHEMAが別の所有スキーマにある既存ビューをスキーマ名付きで参照する](images/apexlang-setup/admin-existing-data.png)
 
@@ -203,9 +207,15 @@ GRANT SELECT ON SALES_DATA.SALES_MONTHLY_V TO APP_SCHEMA;
 
 ## 5. SQLclで対象ADBとビューを確認する
 
+**この工程の完了形**　DBユーザーに `APP_SCHEMA` が表示され、APEXリリースが対象環境と一致します。手順4で選んだ既存の表・ビューから行が返ることを確認します。
+
 [全体図の位置](#setup-map) **SQLclから解析スキーマに接続し、表・ビューを参照**。
 
-[参加者ガイド](apexlang.md)で、対象APEXリリースに対応するSQLclとJavaを確認します。ターミナルでSQLclを起動し、`SQL>` が出たらウォレットを指定します。
+[参加者ガイド](apexlang.md)で、対象APEXリリースに対応するSQLclとJavaを確認します。mTLS接続用のウォレットが手元にない場合は、対象ADBの **データベース接続** で **ウォレットのダウンロード** を選びます。
+
+![データベース接続パネルの「ウォレットのダウンロード」](images/apexlang-setup/console-adb-connection-panel.jpg)
+
+ターミナルでSQLclを起動し、`SQL>` が出たらウォレットを指定します。
 
 ```text
 sql -noupdates /nolog
@@ -226,8 +236,6 @@ FROM SALES_DATA.SALES_MONTHLY_V
 FETCH FIRST 1 ROW ONLY;
 ```
 
-**この工程の完了形**　DBユーザーに `APP_SCHEMA` が表示され、APEXリリースが対象環境と一致します。手順4で選んだ既存の表・ビューから行が返ることを確認します。以下は保存した接続で再接続した場合の表示例です。
-
 接続先に確信が持てない場合は、OCIで選んだ対象ADBの **Database Actions → SQL** と、MacまたはWindowsのSQLclの両方で次を実行し、DBとコンテナの識別値を照合します。SQLcl側では `DB_USER` が割り当てと一致することも確認します。
 
 ```sql
@@ -239,11 +247,13 @@ FROM DUAL;
 
 保存済み接続は、当該PCとログインユーザーの環境で登録済みの場合に使えます。別のPCで登録した名前を指定して `Unknown connection` が出た場合は、この節のウォレットとTNS名を指定する手順で接続します。保存が必要ならそのPCで設定し、新しいSQLclプロセスから接続とユーザー名を確認します。
 
-![SQLclでSELECT USERを実行し、割り当てたDBユーザー名が表示された例](images/apexlang-setup/wallet-connected.png)
+![保存済み接続で再接続し、SQLclのSELECT USERで割り当てたDBユーザー名が表示された例](images/apexlang-setup/wallet-connected.png)
 
 [Oracle公式｜SQLclからウォレットで接続する](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/connect-tools.html) · [SQLclの接続と保存済み接続](https://docs.oracle.com/en/database/oracle/sql-developer-command-line/26.3/sqcug/connecting-database.html)
 
 ## 6. 確認用アプリを検証して配置する
+
+**この工程の完了形**　出力に `Import successful.` と対象ワークスペース・アプリIDが表示され、App Builderのアプリ一覧にも同じIDが表示されます。
 
 [全体図の位置](#setup-map) **SQLclで検証し、確認用ワークスペースにアプリを配置**。DBに接続済みのSQLclから `apex import` を実行します。
 
@@ -261,13 +271,13 @@ apex validate -input ./app -workspace APEX_LAB_01
 apex import -input ./app -workspace APEX_LAB_01 -schema APP_SCHEMA -id 15101 -alias LAB-SALES-01
 ```
 
-**この工程の完了形**　出力に `Import successful.` と対象ワークスペース・アプリIDが表示され、App Builderのアプリ一覧にも同じIDが表示されます。
-
 ![ソースを検証し、対象ワークスペースにアプリを取り込んで、ブラウザーで開く流れ](images/apexlang-setup/first-import.png)
 
 [Oracle公式｜SQLclでAPEXlangを検証・配置する](https://docs.oracle.com/en/database/oracle/apex/26.2/apxdc/using-sqlcl-apexlang.html)
 
 ## 7. ブラウザーでログインと表示を確認する
+
+**この工程の完了形**　APEXの実行用ユーザーでログインでき、対象月の選択に応じて販売一覧が切り替わります。再配置した場合は、同じURLで変更した画面を確認できます。
 
 [全体図の位置](#setup-map) **ブラウザーで確認用アプリを開き、APEX実行用ユーザーでログイン**。一覧が表示されることを確認します。
 
@@ -276,8 +286,6 @@ apex import -input ./app -workspace APEX_LAB_01 -schema APP_SCHEMA -id 15101 -al
 3. 販売一覧が表示され、対象月を変更すると一覧が切り替わることを確認します。再配置も試す場合は、見た目を一つ変え、同じワークスペース・スキーマ・アプリID・別名で取り込み直します。同じURLを開いて変更を確かめます。
 
 参加者ごとに専用の実行用ユーザーを登録する構成では、別のワークスペースにだけ登録した演習ユーザーで、対象アプリにログインできないことも確認します。
-
-**この工程の完了形**　APEXの実行用ユーザーでログインでき、対象月の選択に応じて販売一覧が切り替わります。再配置した場合は、同じURLで変更した画面を確認できます。
 
 ![同じアプリの実行URLで販売一覧を開き、配置後に画面の変更が反映された表示例](images/apexlang-setup/app-before-after.png)
 
@@ -293,13 +301,13 @@ apex import -input ./app -workspace APEX_LAB_01 -schema APP_SCHEMA -id 15101 -al
 
 ## 8. 参加者に案内する
 
+**この工程の完了形**　参加者が自分の割り当てを確認でき、当日のPCから本人のDBユーザーでログインできます。
+
 [全体図の位置](#setup-map) **SQLclの接続先・ワークスペース・実行用ユーザー・アプリ**。確認用の1組で動作したら、参加者に割り当てを伝えます。
 
 - [参加者ガイド](apexlang.md)と、割り当てたワークスペース・解析スキーマ・アプリID・別名を案内します。
 - ウォレットZIPと各自のログイン情報は、用途を添えて指定の経路で本人に渡します。実際の接続情報やパスワードはGitHubに載せません。
 - 開催前に参加者のPCと回線からSQLclで接続し、本人のDBユーザー名が返ることを確認します。
-
-**この工程の完了形**　参加者が自分の割り当てを確認でき、当日のPCから本人のDBユーザーでログインできます。
 
 ![設定担当者が接続先と割り当てを渡し、参加者が当日のPCでSQLclにログインして自分のDBユーザー名を確認する](images/apexlang-setup/admin-handoff.png)
 
