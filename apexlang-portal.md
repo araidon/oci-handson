@@ -38,6 +38,8 @@ select version_no from apex_release;
 
 ## 3. 変更前の教材をGitHubに登録する
 
+![操作PCで見出しを変更し、実習用の非公開リポジトリに作業ブランチをプッシュ。プルリクエストのFiles changedでmainと比べ、見出し1行の差分を確認する流れ](images/apexlang-portal/private-repo-and-pr.png)
+
 以下は、新規の空の非公開リポジトリを利用するときの手順です。演習用の `main` が準備済みなら、そのリポジトリをクローンします。`main` の `.apex/apexlang.json` を開き、`mmdVersion` が手順2で選んだ教材と一致することを確かめます。`application.apx` と変更前の見出しも確認し、以降はクローンしたフォルダを使います。
 
 1. GitHubで組織名・リポジトリ名・**Private** 表示を確認し、HTTPSのURLをコピーします。
@@ -95,6 +97,8 @@ git diff -- pages/p00001-home.apx
 ```
 
 ## 5. 定義を検査し、同じアプリに反映する
+
+![申請一覧の変更前後の画面例。同じアプリIDと別名で取り込み、同じURLを更新すると見出しが「申請一覧（演習）」に変わり、デモデータ4件は同じ](images/apexlang-portal/same-apex-app-before-after.png)
 
 1. 手順2と同じDBユーザーで接続します。SQLclで `pwd` を実行し、`application.apx` がある作業フォルダを確認します。
 2. 次の値は例です。ワークスペース、解析スキーマ、アプリID、別名を、手順2で表示した**同じ演習アプリ**の値に置き換えます。

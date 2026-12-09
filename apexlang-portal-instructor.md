@@ -22,9 +22,14 @@
 1. **OCIコンソール → 対象ADB → Launch APEX** を開きます。操作担当者のPCと回線で、APEXのURLとDB接続先の両方へ到達できることを確認します。接続方式は環境のTLS・mTLS設定に合わせます。
 2. APEXインスタンスを設定できる担当者が **Administration Services → Create Workspace** を開きます。演習用の既存スキーマを使う場合は **Existing Schema** を選択します。新設する場合は組織の手順で演習専用スキーマを用意します。
 3. **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** で、対象のワークスペースと演習用スキーマの組み合わせを確認します。
+
+   ![ワークスペースに解析スキーマを割り当てた状態の例。設定時は自分の演習用ワークスペースと解析スキーマの組み合わせを確認する](images/apexlang-setup/admin-workspace-schema.png)
+
 4. App Builderで作業する担当者に演習用の開発者アカウントを用意します。アプリ実行用のアカウントは **Workspace Administration → Manage Users and Groups → Create User** で登録します。実行だけを行うアカウントの開発者・管理者権限はオフにします。教材は **Oracle APEX Accounts** でサインインします。
 
-SQLclの**DBユーザー**とブラウザーの**APEXユーザー**は用途が異なります。アプリ実行用アカウントが対象ワークスペースで使用できることを確かめます。
+   ![実行用ユーザーの登録例。管理者ユーザーと開発者ユーザーを両方「いいえ」にすると、実行用のEnd Userになる](images/apexlang-setup/admin-runtime-user-ready.png)
+
+図のワークスペース名とユーザー名は例です。SQLclの**DBユーザー**とブラウザーの**APEXユーザー**は用途が異なります。アプリ実行用アカウントが対象ワークスペースで使用できることを確かめます。
 
 [共通ガイド｜ワークスペースと解析スキーマ](apexlang-instructor.md#2-apexワークスペースと解析スキーマを用意する) · [共通ガイド｜実行用ユーザー](apexlang-instructor.md#3-apexの実行用ユーザーを登録する)
 
