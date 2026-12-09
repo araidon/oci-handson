@@ -43,7 +43,7 @@ ZIPには、申請ポータルのアプリ定義と、デモデータ4件を用�
 **この手順でできること**　手元のPCに教材を用意し、AIエージェントが編集する作業フォルダを指定できます。
 
 1. エクスプローラーやFinderで、分かりやすい場所に空の `apexlang-workshop` フォルダを作ります。
-2. [演習キットをダウンロード（ZIP）](https://raw.githubusercontent.com/araidon/oci-handson/refs/heads/codex/apexlang-portal-workshop/downloads/apexlang-portal-kit.zip)します。ブラウザーが「ダウンロード」に保存した場合は、ZIPを `apexlang-workshop` に移します。
+2. [演習キットをダウンロード（ZIP）](https://raw.githubusercontent.com/araidon/oci-handson/20c222d0f74fd26167fa6e97c1ee0861fa7272a2/downloads/apexlang-portal-kit.zip)します。ブラウザーが「ダウンロード」に保存した場合は、ZIPを `apexlang-workshop` に移します。
 3. 同じ場所でZIPを展開します。展開先を開き、`seed.sql` と `apex-26.1`、`apex-26.2` が並ぶ階層を探します。
 
    ```text
