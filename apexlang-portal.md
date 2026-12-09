@@ -163,6 +163,7 @@ git push -u origin main
 1. `main` から作業ブランチを切ります。
 
 ```bash
+git switch main
 git switch -c workshop/request-list-title
 ```
 
@@ -186,14 +187,14 @@ git diff -- pages/p00001-home.apx
 
 ![申請一覧の変更前後の画面例。同じアプリIDと別名で取り込み、同じURLを更新すると見出しが「申請一覧（演習）」に変わり、デモデータ4件は同じ](images/apexlang-portal/same-apex-app-before-after.png)
 
-1. 手順4と同じDBユーザーで接続します。SQLclで `pwd` を実行し、`application.apx` がある作業フォルダを確認します。
+1. 手順4と同じDBユーザーで接続します。SQLclの `cd` で手順9で編集したフォルダへ移動し、`pwd` でその場所を確認します。
 2. 次の値は例です。ワークスペース、解析スキーマ、アプリID、別名を、手順6で開いた**同じ演習アプリ**の値に置き換えます。
 
 ```sql
 apex validate -input . -workspace TRAINING_WS
 ```
 
-3. **Validation successful** が出たら、取り込みコマンドを実行します。確認が表示されたらワークスペースとIDを照合して続けます。対象の値が違う場合は、取り込みを止めて手順2で控えた設定値を確認してください。
+3. **Validation successful** が出たら、取り込みコマンドを実行します。確認が表示されたらワークスペースとIDを照合して続けます。対象の値が違う場合は、取り込みを止めて手順7で控えた設定値を確認してください。
 
 ```sql
 apex import -input . -workspace TRAINING_WS -schema TRAINING_SCHEMA -id 9100 -alias training-portal
