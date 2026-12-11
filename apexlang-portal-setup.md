@@ -31,11 +31,12 @@
 | SQLcl | ワークスペースに割り当てた解析スキーマのDBユーザーと、そのDBパスワード |
 | 配置後の申請ポータル | 演習用の実行ユーザー |
 
-新しく演習環境を準備する場合は、先に専用DBユーザーを用意して **Existing Schema（既存のスキーマ）** で割り当てると、SQLclで使うユーザー名とパスワードを作成前に確認できます。
+新しく演習環境を準備する場合は、**演習専用のDBユーザーを作成 → SQLclで接続を確認 → APEXで既存スキーマとして割り当て**の順に進めます。Oracle DatabaseはDBユーザーの作成時に同名のスキーマを用意します。たとえば、DBユーザー `PORTAL_SCHEMA` を作成すると、同名のスキーマを後からワークスペースに割り当てられます。
 
-1. 管理者は対象ADBの **Database Actions → 管理 → データベース・ユーザー** で、演習専用のDBユーザーを用意します。例は `PORTAL_SCHEMA` です。本人がこのユーザーでSQLclに接続できることを確かめます。作成する場合は接続に必要な `CREATE SESSION`、教材の表を作るための `CREATE TABLE` と対象表領域のクォータを確認します。
-2. 対象ADBから **Launch APEX → Administration Services → Create Workspace** を開きます。**Existing Schema** を選び、**Database User** で `PORTAL_SCHEMA` を割り当てます。ワークスペース名を入力し、フォームに **Workspace Username** と **Workspace Password** が表示される場合は、管理者アカウント用の値を設定します。開発用の名前の例は `PORTAL_DEV` です。
-3. **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** で実際の割り当てを確認します。開発用アカウントで **App Builder** を開き、SQLclでは解析スキーマのDBユーザーで接続できることを個別に確認します。実行用ユーザーが必要なら、ワークスペース管理者が **Administration → Manage Users and Groups → Create User** でエンドユーザーとして登録します。アプリへのサインインは初回配置後に確認します。
+1. 管理者は対象ADBの **Database Actions → 管理 → データベース・ユーザー** で、演習専用のDBユーザーを作成します。例は `PORTAL_SCHEMA` です。接続に必要な `CREATE SESSION`、教材の表を作るための `CREATE TABLE` と対象表領域のクォータを確認します。
+2. 作業者本人が、当日使う端末と回線から[SQLclで接続](#sqlcl-check)します。対象ADBに接続し、`DB_USER` と `CURRENT_SCHEMA` が両方とも `PORTAL_SCHEMA` であることを確認してから、ワークスペースを作成します。
+3. 対象ADBから **Launch APEX → Administration Services → Create Workspace** を開きます。**Existing Schema** を選び、**Database User** で `PORTAL_SCHEMA` を割り当てます。ワークスペース名を入力し、フォームに **Workspace Username** と **Workspace Password** が表示される場合は、管理者アカウント用の値を設定します。開発用の名前の例は `PORTAL_DEV` です。
+4. **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** で実際の割り当てを確認します。開発用アカウントで **App Builder** を開き、その割り当てが手順2で確認したSQLclの接続ユーザーと一致することを確かめます。実行用ユーザーが必要なら、ワークスペース管理者が **Administration → Manage Users and Groups → Create User** でエンドユーザーとして登録します。アプリへのサインインは初回配置後に確認します。
 
 ADBの開発者アカウントを作成すると、対応するDBユーザーも作成されます。App BuilderがDB認証を使う場合は、開発用DBユーザーのパスワードを使います。管理者がパスワードを再設定するときは、Database Actionsで該当する開発用DBユーザーを選びます。
 
@@ -45,7 +46,7 @@ ADBの開発者アカウントを作成すると、対応するDBユーザーも
 
 すでに **New Schema** で作成したワークスペースも、解析スキーマの割り当てと本人のSQLcl接続を確認して使えます。
 
-[Oracle公式｜ADBでのワークスペース作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-workspace.html) · [New SchemaとAdvancedの入力欄（PDF）](https://docs.oracle.com/en/cloud/paas/apex/gsadd/getting-started-oracle-apex-oracle-cloud.pdf#page=20) · [DBユーザーの作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/manage-users-create.html) · [開発者アカウントとDBパスワード](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-accounts.html)
+[Oracle公式｜DBユーザーとスキーマ](https://docs.oracle.com/en/database/oracle/oracle-database/26/sqlrf/CREATE-SCHEMA.html) · [ADBでのワークスペース作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-workspace.html) · [New SchemaとAdvancedの入力欄（PDF）](https://docs.oracle.com/en/cloud/paas/apex/gsadd/getting-started-oracle-apex-oracle-cloud.pdf#page=20) · [DBユーザーの作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/manage-users-create.html) · [開発者アカウントとDBパスワード](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-accounts.html)
 
 <a id="sqlcl-check"></a>
 
@@ -61,7 +62,7 @@ connect -cloudconfig "ウォレットZIPのフルパス" DBユーザー@TNS名
 connect DBユーザー@"(description=...)"
 ```
 
-`Password?` には解析スキーマのDBパスワードを入力します。`Connected.` の後、同じ `SQL>` で照合します。
+`Password?` には演習専用DBユーザーのDBパスワードを入力します。`Connected.` の後、同じ `SQL>` で照合します。
 
 ```sql
 select sys_context('USERENV','DB_UNIQUE_NAME') as db_unique_name,
@@ -71,7 +72,10 @@ from dual;
 select version_no from apex_release;
 ```
 
-**次へ進む条件**　ADB識別値が準備時の値と一致し、DBユーザーと現在のスキーマがワークスペースに割り当てた解析スキーマと一致する。ADB識別値が未確認なら、対象ADBの **Database Actions → SQL** で同じ識別値を取得して照合します。照合後は投入・取り込みが終わるまで同じSQLclを使います。
+ADB識別値を対象環境の値と照合します。値が未確認なら、対象ADBの **Database Actions → SQL** で同じ識別値を取得します。
+
+- **ワークスペースの作成前**　`DB_USER` と `CURRENT_SCHEMA` が、先に作成した演習専用DBユーザー名と一致すれば、作成手順へ進みます。
+- **デモデータの投入・アプリ取り込み前**　`DB_USER` と `CURRENT_SCHEMA` が、対象ワークスペースに割り当てた解析スキーマと一致することを確かめます。一致したら投入・取り込みが終わるまで同じSQLclを使います。
 
 <details>
 <summary>接続を保存できる環境の場合</summary>
