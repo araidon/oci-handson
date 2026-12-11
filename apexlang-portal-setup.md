@@ -27,15 +27,25 @@
 | 開く画面 | 使うアカウント |
 | --- | --- |
 | APEX管理サービス | 対象ADBの管理者。DB資格情報で入る画面では対象ADBの `ADMIN` |
-| App Builder | 対象ワークスペースの開発者。画面の認証方式に対応する資格情報 |
-| SQLcl | ワークスペースに割り当てた解析スキーマのDBユーザー |
+| App Builder | 対象ワークスペースの開発用アカウント。画面が **Database Username** を求める場合は、開発用DBユーザーとそのDBパスワード |
+| SQLcl | ワークスペースに割り当てた解析スキーマのDBユーザーと、そのDBパスワード |
 | 配置後の申請ポータル | 演習用の実行ユーザー |
 
-1. 対象ADBから **Launch APEX** を開きます。演習用ワークスペースがなければ、管理サービスの **Create Workspace** で作成します。既存の演習用DBユーザーを割り当てる場合は **Existing Schema**、新しいスキーマを作る場合は **New Schema** を選びます。新規スキーマのDBパスワードを設定する欄がある場合は、開発用ユーザーと区別します。
-2. 管理サービスの **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** で割り当てを確認します。通常のサインイン画面から開発者で **App Builder** が開くことも確認します。
-3. 実行用ユーザーがなければ、ワークスペース管理者が **Administration → Manage Users and Groups → Create User** で登録します。管理者と開発者はオフにし、アカウントは **Unlocked** にします。実際のログインは配置後に確認します。
+新しく演習環境を準備する場合は、先に専用DBユーザーを用意して **Existing Schema（既存のスキーマ）** で割り当てると、SQLclで使うユーザー名とパスワードを作成前に確認できます。
 
-[設定担当者ガイド](apexlang-instructor.md#設定の全体図) · [Oracle公式｜開発者アカウント](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-accounts.html)
+1. 管理者は対象ADBの **Database Actions → 管理 → データベース・ユーザー** で、演習専用のDBユーザーを用意します。例は `PORTAL_SCHEMA` です。本人がこのユーザーでSQLclに接続できることを確かめます。作成する場合は接続に必要な `CREATE SESSION`、教材の表を作るための `CREATE TABLE` と対象表領域のクォータを確認します。
+2. 対象ADBから **Launch APEX → Administration Services → Create Workspace** を開きます。**Existing Schema** を選び、**Database User** で `PORTAL_SCHEMA` を割り当てます。ワークスペース名を入力し、フォームに **Workspace Username** と **Workspace Password** が表示される場合は、管理者アカウント用の値を設定します。開発用の名前の例は `PORTAL_DEV` です。
+3. **Manage Workspaces → Workspace Actions → Manage Workspace to Schema Assignments** で実際の割り当てを確認します。開発用アカウントで **App Builder** を開き、SQLclでは解析スキーマのDBユーザーで接続できることを個別に確認します。実行用ユーザーが必要なら、ワークスペース管理者が **Administration → Manage Users and Groups → Create User** でエンドユーザーとして登録します。アプリへのサインインは初回配置後に確認します。
+
+ADBの開発者アカウントを作成すると、対応するDBユーザーも作成されます。App BuilderがDB認証を使う場合は、開発用DBユーザーのパスワードを使います。管理者がパスワードを再設定するときは、Database Actionsで該当する開発用DBユーザーを選びます。
+
+### New Schemaで作る場合
+
+**New Schema（新規のスキーマ）** を選ぶと、ワークスペースと一緒に新規スキーマが作成されます。**Workspace Username／Workspace Password** はワークスペース管理者用です。**Advanced → Database Password（詳細 → データベース・パスワード）** があるフォームでは、SQLclで使う新規スキーマ用のDBパスワードをここで設定します。**Database User／Password** のフォームでは、新規DBユーザー名とそのDBパスワードを設定します。作成後はスキーマ割り当て画面で実際の名前を確かめ、その名前でSQLclに接続します。
+
+すでに **New Schema** で作成したワークスペースも、解析スキーマの割り当てと本人のSQLcl接続を確認して使えます。
+
+[Oracle公式｜ADBでのワークスペース作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-workspace.html) · [New SchemaとAdvancedの入力欄（PDF）](https://docs.oracle.com/en/cloud/paas/apex/gsadd/getting-started-oracle-apex-oracle-cloud.pdf#page=20) · [DBユーザーの作成](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/manage-users-create.html) · [開発者アカウントとDBパスワード](https://docs.oracle.com/ja-jp/iaas/autonomous-database-serverless/doc/apex-create-accounts.html)
 
 <a id="sqlcl-check"></a>
 
@@ -119,10 +129,9 @@ select version_no from apex_release;
 | 症状 | 確認すること | 戻る場所 |
 | --- | --- | --- |
 | `Password?` が表示されない | 本人が入力できる端末と対象タブを開く。SQLclの起動元と接続方式を確認する。プロンプトが表示されてから入力する。 | [SQLcl接続](#sqlcl-check) |
-| `ORA-01017` または `SP2-0640` が出る | 対象ADB、接続方式、解析スキーマの割り当てとDBユーザーの状態を確認する。認証を繰り返す前に管理者に確認する。 | [SQLcl接続](#sqlcl-check) |
-| App Builderが開かない | ユーザー欄と認証方式を見て、管理者が開発者の登録先・権限・ロック状態を照合する。資格情報の変更が必要なら演習環境の管理者に相談する。 | [アカウント](#accounts) |
+| `ORA-01017` または `SP2-0640` が出る | 対象ADBと接続方式を照合する。管理者と解析スキーマの割り当て、DBユーザー名・状態、接続に使うDBパスワードを確認する。SQLclで対象ユーザーとして接続できてから投入に進む。 | [SQLcl接続](#sqlcl-check) |
+| `ORA-01045` が出る | 接続先とDBユーザーを確認し、対象の解析スキーマに `CREATE SESSION` があるか管理者と確認する。 | [SQLcl接続](#sqlcl-check) |
+| App Builderが開かない | 開発用アカウントの登録先・権限と画面の認証方式を確認する。DB認証でパスワードの再設定が必要なら、管理者が開発用DBユーザーをDatabase Actionsで確認する。 | [アカウント](#accounts) |
 | 検査・取り込みで止まる | 定義のパス、接続先、ワークスペース、解析スキーマ、IDと別名を照合する。検査成功・取り込み成功・実行画面はそれぞれ確認する。 | [初回配置](#initial-import)・[再取り込み](apexlang-portal.md#3-同じアプリに反映する) |
 | SQLclで日本語が崩れる | 使用端末で件数を確認し、実行画面でも支店名と各2件を照合する。 | [初回版の確認](#runtime) |
 | プッシュ・PRができない | Privateリポジトリの組織名、`origin` と作業者の権限を照合する。ローカルでは `git diff main -- pages/p00001-home.apx` で見出しを確認できる。 | [GitとPR](#git-setup) |
-
-ADBの確認に時間がかかる場合は、[PCだけの演習](apexlang-portal.md#pcだけで見出しの変更を試す)で見出しの差分を確認し、実機への反映は接続が整ってから再開します。
